@@ -7,7 +7,7 @@
   roles: 
   - dependencies
   - cri
-#  - k8s
+  - k8s
 #  - cni
 #  - auditing
 #  - ingress-kong
@@ -31,6 +31,6 @@
   roles: 
   - dependencies
   - cri
-#  - k8s
+  - k8s
 #  - cni
 #  - cisbenchmark

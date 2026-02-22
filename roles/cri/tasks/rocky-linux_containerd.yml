@@ -31,8 +31,8 @@
     state: present
     description: "{{ centos_docker_repodesc }}"
     baseurl: "{{ centos_docker_repobaseurl }}"
-    #gpgkey: "{{ centos_docker_repogpgkey }}"
-    #gpgcheck: no
+    gpgkey: "{{ centos_docker_repogpgkey }}"
+    gpgcheck: yes
 
 # Installation of containerd 
 - name: "Install containerd packages: {{ centos_containerd_pkgname }}"
@@ -53,23 +53,6 @@
     marker_end: "Previous lines added by Ansible_Kubernetes-cluster playbook"
     block: "" 
   when: global_proxy_required != "yes"
-
-# Configure containerd system startup environment file to add proxy variables
-# If required, set proxy environment variables in /etc/sysconfig/containerd 
-#- name: Set proxy in {{ centos_containerd_envfile }} 
-#  ansible.builtin.blockinfile:
-#    path: "{{ centos_containerd_envfile }}" 
-#    create: "true"
-#    marker_begin: "Next lines added by Ansible_Kubernetes-cluster playbook"
-#    marker_end: "Previous lines added by Ansible_Kubernetes-cluster playbook"
-#    block: |
-#      Environment="http_proxy={{ global_http_proxy }}"
-#      Environment="https_proxy={{ globl_https_proxy }}" 
-#      Environment="no_proxy={{ global_no_proxy }}"
-#      Environment="HTTP_PROXY={{ global_http_proxy }}"
-#      Environment="HTTPS_PROXY={{ global_https_proxy }}" 
-#      Environment="NO_PROXY={{ global_no_proxy }}"
-#  when: global_proxy_required == "yes"
 
 # Possibly remove proxy environment variables in /usr/lib/systemd/system/containerd.service 
 - name: No proxy required - Remove proxy variable from {{ centos_containerd_startupfile }} 
@@ -98,24 +81,24 @@
   when: global_proxy_required == "yes"
 
 # Upload registries configuration file
-- name: "Upload registries configuration file to {{ cri_registries_configfile }}"  
-  template:
-    src:   registries.conf.j2
-    dest:   "{{ cri_registries_configfile }}"
-    owner: root
-    group: root
-    mode:  0640
-    backup: yes
+#- name: "Upload registries configuration file to {{ cri_registries_configfile }}"  
+  # template:
+  #   src:   registries.conf.j2
+  #   dest:   "{{ cri_registries_configfile }}"
+  #   owner: root{{ centos_containerd_envfile }}
+  #   group: root
+  #   mode:  0640
+  #   backup: yes
 
 # Upload containerd configuration file
-- name: "Upload containerd configuration file {{ cri_containerd_configfile }}"  
-  template:
-    src:   cri.conf.j2
-    dest:   "{{ cri_crio_configfile }}"
-    owner: root
-    group: root
-    mode:  0640
-    backup: yes
+# - name: "Upload containerd configuration file {{ cri_containerd_configfile }}"  
+#   template:
+#     src:   cri.conf.j2
+#     dest:   "{{ cri_crio_configfile }}"
+#     owner: root
+#     group: root
+#     mode:  0640
+#     backup: yes
 
 # Remove possible containerd bridge configuration file
 - name: Remove possible containerd bridge configuration file {{ cri_bridge_configfile }}
