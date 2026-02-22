@@ -111,6 +111,8 @@
     - curl
     - git
     - openssl
+    # Next one for managing firewalld
+    - python3-setuptools
     - tar
   when: inventory_hostname in groups['k8smasternodes']
 
