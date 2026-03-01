@@ -70,15 +70,26 @@
     path: "{{ centos_containerd_startupfile }}" 
     marker_begin: "Next lines added by Ansible_Kubernetes-cluster playbook"
     marker_end: "Previous lines added by Ansible_Kubernetes-cluster playbook"
-    insertafter: "^EnvironmentFile="
+    insertafter: '^\[Service\]'
     block: |
-      Environment=http_proxy={{ global_http_proxy }}
-      Environment=https_proxy={{ global_https_proxy }}
-      Environment=no_proxy={{ global_no_proxy }}
-      Environment=HTTP_PROXY={{ global_http_proxy }}
-      Environment=HTTPS_PROXY={{ global_https_proxy }}
-      Environment=NO_PROXY={{ global_no_proxy }}
+      EnvironmentFile=/etc/environment
+      # Environment=http_proxy={{ global_http_proxy }}
+      # Environment=https_proxy={{ global_https_proxy }}
+      # Environment=no_proxy={{ global_no_proxy }}
+      # Environment=HTTP_PROXY={{ global_http_proxy }}
+      # Environment=HTTPS_PROXY={{ global_https_proxy }}
+      # Environment=NO_PROXY={{ global_no_proxy }}
   when: global_proxy_required == "yes"
+
+- name: "Ensure CRI is enabled in /etc/containerd/config.toml"
+  ansible.builtin.lineinfile:
+    path: /etc/containerd/config.toml
+    regexp: '^disabled_plugins = \[\"cri\"\]'
+    line: '#disabled_plugins = ["cri"]'
+    state: present
+    owner: root
+    group: root
+    mode: '0640'
 
 # Upload registries configuration file
 #- name: "Upload registries configuration file to {{ cri_registries_configfile }}"  

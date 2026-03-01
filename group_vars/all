@@ -16,7 +16,7 @@ global_display_facts:  "no"
 # Define if the nodes operating system must be updated
 global_upgrade_node:   "no"
 
-# Required CRI
+# Required CRI - Value used in template filenames; ensure consistency, please.
 #global_cri: "cri-o"
 global_cri: "containerd"
 

@@ -5,9 +5,9 @@
   become_user: root
 
   roles: 
-  - dependencies
-  - cri
-  - k8s
+#  - dependencies
+#  - cri
+#  - k8s
 #  - cni
 #  - auditing
 #  - ingress-kong
@@ -15,7 +15,7 @@
 #  - ingress-nginx-fabric
 #  - mesh-istio
 #  - admission
-#  - certmanager
+  - certmanager
 #  - neuvector
 #  - rancher
 #  - gitops
@@ -29,8 +29,8 @@
   become_user: root
 
   roles: 
-  - dependencies
-  - cri
-  - k8s
+#  - dependencies
+#  - cri
+#  - k8s
 #  - cni
 #  - cisbenchmark

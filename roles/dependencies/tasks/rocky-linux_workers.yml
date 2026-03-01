@@ -108,5 +108,7 @@
     - container-selinux
     - curl
     - podman
+    # Next one for managing firewalld
+    - python3-setuptools
     - udica
   when: inventory_hostname in groups['k8sworkernodes']

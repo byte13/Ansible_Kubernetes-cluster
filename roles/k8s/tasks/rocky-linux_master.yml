@@ -52,18 +52,10 @@
 - name: "Disable memory swapping to disk in fstab since kubernetes cannot work with swap enabled"
   replace:
     path: /etc/fstab
-    #regexp: '^([^#].*?\sswap\s+sw\s+.*)$'
-    regexp: '^(\/dev\/mapper\/rl-swap)'
+    regexp: '^([^#].*?\sswap\s+sw\s+.*)$'
+    #regexp: '^(\/dev\/mapper\/rl-swap)'
     replace: '# \1'
-  when: ansible_facts['os_family']|lower == 'redhat'
-
-- name: "Disable memory swapping to disk in fstab since kubernetes cannot work with swap enabled"
-  replace:
-    path: /etc/fstab
-    #regexp: '^([^#].*?\sswap\s+sw\s+.*)$'
-    regexp: '^(\/dev\/mapper\/rl-swap)'
-    replace: '# \1'
-  when: ansible_facts['os_family']|lower == 'rocky'
+  when: (ansible_facts['os_family']|lower == 'redhat') or (ansible_facts['os_family']|lower == 'rocky')
 
 # Set overlay and br_netfilter kernel modules to be loaded on system startup 
 - name: "Set overlay and br_netfilter kernel modules to be loaded on system startup"
@@ -140,14 +132,14 @@
 # Upload kubelet arguments configuration file 
 - name: "Upload kubelet arguments configuration file"
   template:
-    src:   kubelet.j2
+    src:   kubelet_{{ global_cri }}.j2
     dest:  "{{ k8s_kubelet_extraargs_destfile }}"
     owner: root
     group: root
     mode:  0640
   notify:
     - reload systemd
- 
+
 - name: Initialize Kubernetes cluster using kubeadm
   command: kubeadm init --apiserver-advertise-address={{ k8s_apiserver_advip }} \
                         --service-cidr={{ k8s_services_subnet }} \
@@ -210,6 +202,7 @@
     dest: "{{ k8s_kubeconfig_dir }}/{{ inventory_hostname }}_admin.conf"
     flat: yes
     validate_checksum: yes
+    mode: 600
   when: inventory_hostname in groups['k8smasternodes'] 
 
 - name: "Restart kubelet" 
