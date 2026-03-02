@@ -18,6 +18,7 @@
     state: enabled
   loop: 
     # For Cilium CNI
+    - 443/tcp
     - 8472/udp
     - 4240/tcp
   notify:
