@@ -62,13 +62,17 @@ global_wait_masters:   "yes"
 global_wait_seconds:   120 
 
 # Choose CNI type. Could be : calico, cilium.
-# Calico, only, is fully tested, yet
 #global_cni:            "calico"
 global_cni:            "cilium"
 
+# Define IP addrss of Management IP's
+global_managementip: "10.13.3.2"
+
 # Define if host firewall should be turned off in order to let the CNI filter trafics to/from host interface
-#Specify "onn" of "off" to enable of disable host firewall respectively
-global_hostfirewall: "off"
+# Specify "on" of "off" to enable of disable host firewall respectively
+#global_hostfirewall: "off"
+global_hostfirewall: "on"
+
 
 # Define if Gateway API CRD's and experimental CRD's must be installed
 global_gwapicrds_version:    "v1.4.1"

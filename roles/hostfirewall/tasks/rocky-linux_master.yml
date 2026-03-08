@@ -13,16 +13,35 @@
     enabled: no
   when: (inventory_hostname in groups['k8smasternodes']) and (global_hostfirewall != "on")  
 
-- name: Set firewall rules for SSH on CentOS/Redhat/Rock-Linux
+- name: Start and enable firewalld
+  ansible.builtin.service:
+    name: firewalld
+    state: started
+    enabled: yes
+  when: (inventory_hostname in groups['k8smasternodes']) and (global_hostfirewall == "on")  
+
+#- name: Set firewall rule for SSH on CentOS/Redhat/Rock-Linux
+#  firewalld:
+#     zone: public
+#     port: "{{ item }}"
+#     permanent: yes
+#     immediate: yes
+#     state: enabled
+#   loop: 
+#     - 22/tcp
+#   notify:
+#     - reload firewalld
+#   when: (inventory_hostname in groups['k8smasternodes']) and (global_hostfirewall == "on")
+
+- name: Set firewall rule for SSH on CentOS/Redhat/Rock-Linux
   firewalld:
     zone: public
-    port: "{{ item }}"
+    rich_rule: "rule family='ipv4' source address={{ global_managementip }} service name={{ item }} accept"
     permanent: yes
     immediate: yes
     state: enabled
   loop: 
-    # For Cilium CNI
-    - 22/tcp
+    - ssh
   notify:
     - reload firewalld
   when: (inventory_hostname in groups['k8smasternodes']) and (global_hostfirewall == "on")
@@ -37,6 +56,7 @@
   loop:
     - 8472/udp
     - 4240/tcp 
+    - 4244/tcp
     - 4245/tcp 
     - 12000/tcp 
   notify:

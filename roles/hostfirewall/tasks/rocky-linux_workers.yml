@@ -14,19 +14,40 @@
     enabled: no
   when: (inventory_hostname in groups['k8sworkernodes']) and (global_hostfirewall != "on")
 
-- name: Set firewall rules for SSH on CentOS/Redhat/Rock-Linux
+# Start and enable firewalld; use Calico or Cilium to manage IP filtering on Kubernetes nodes interfaces
+- name: Start and enable firewalld
+  ansible.builtin.service:
+    name: firewalld
+    state: started
+    enabled: yes
+  when: (inventory_hostname in groups['k8sworkernodes']) and (global_hostfirewall == "on")
+
+# - name: Set firewall rule for SSH on CentOS/Redhat/Rock-Linux
+#   firewalld:
+#     zone: public
+#     port: "{{ item }}"
+#     permanent: yes
+#     immediate: yes
+#     state: enabled
+#   loop: 
+#     - 22/tcp
+#   notify:
+#     - reload firewalld
+#   when: (inventory_hostname in groups['k8sworkernodes']) and (global_hostfirewall == "on")
+
+- name: Set firewall rule for SSH on CentOS/Redhat/Rock-Linux
   firewalld:
     zone: public
-    port: "{{ item }}"
+    rich_rule: "rule family='ipv4' source address={{ global_managementip }} service name={{ item }} accept"
     permanent: yes
     immediate: yes
     state: enabled
   loop: 
-    # For Cilium CNI
-    - 22/tcp
+    - ssh
   notify:
     - reload firewalld
   when: (inventory_hostname in groups['k8sworkernodes']) and (global_hostfirewall == "on")
+
 
 - name: Set firewall rules for Cilium CNI to allow health checks and VXLAN on CentOS/Redhat/Rock-Linux
   firewalld:
@@ -39,6 +60,7 @@
     # For Cilium CNI
     - 8472/udp
     - 4240/tcp
+    - 4244/tcp
   notify:
     - reload firewalld
   when: (inventory_hostname in groups['k8sworkernodes']) and (global_hostfirewall == "on")
