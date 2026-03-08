@@ -9,21 +9,6 @@
 ##################
 # neuvector specific
 ##################
-
-- name: Set firewall rules for neuvector trafics on CentOS/Redhat/Rock-Linux
-  firewalld:
-    zone: public
-    port: "{{ item }}"
-    permanent: yes
-    immediate: yes
-    state: enabled
-  loop:
-    - 8080/tcp
-    - 8443/tcp
-  notify:
-    - reload firewalld
-  when: ((ansible_facts['os_family']|lower == 'redhat') or (ansible_facts['os_family']|lower == 'rocky')) and (global_cni != "calico")
-
 - name: Add neuvector controller Helm repository
   become: no
   shell: |

@@ -66,6 +66,10 @@ global_wait_seconds:   120
 #global_cni:            "calico"
 global_cni:            "cilium"
 
+# Define if host firewall should be turned off in order to let the CNI filter trafics to/from host interface
+#Specify "onn" of "off" to enable of disable host firewall respectively
+global_hostfirewall: "off"
+
 # Define if Gateway API CRD's and experimental CRD's must be installed
 global_gwapicrds_version:    "v1.4.1"
 global_install_gwapicrds:    "yes"

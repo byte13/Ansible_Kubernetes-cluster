@@ -13,22 +13,6 @@
     state: permissive
   when: centos_selinux == "yes"
 
-- name: "Set firewall rules on k8s master nodes on CentOS/RedHat/Rocky-Linux"
-  firewalld:
-    zone: public
-    port: "{{ item }}"
-    permanent: yes
-    immediate: yes
-    state: enabled
-  loop:
-    - 2379-2380/tcp
-    - 6443/tcp
-    - 10250/tcp
-    - 10251/tcp
-    - 10252/tcp
-    - 10255/tcp
-    - 10257/tcp
-    - 10259/tcp
 
   when: (inventory_hostname in groups['k8smasternodes']) and (global_cni != 'calico')
   notify:

@@ -1,0 +1,149 @@
+---
+# tasks file for k8s host-firewall
+
+- name: Show facts available on the system
+  ansible.builtin.debug:
+    var: ansible_facts
+  when: global_display_facts == "yes"
+
+- name: Set firewall rules for SSH on CentOS/Redhat/Rock-Linux
+  firewalld:
+    zone: public
+    port: "{{ item }}"
+    permanent: yes
+    immediate: yes
+    state: enabled
+  loop: 
+    # For Cilium CNI
+    - 22/tcp
+  notify:
+    - reload firewalld
+  when: (inventory_hostname in groups['k8sworkernodes']) and (global_hostfirewall == "on")
+
+- name: Set firewall rules for Cilium CNI to allow health checks and VXLAN on CentOS/Redhat/Rock-Linux
+  firewalld:
+    zone: public
+    port: "{{ item }}"
+    permanent: yes
+    immediate: yes
+    state: enabled
+  loop: 
+    # For Cilium CNI
+    - 8472/udp
+    - 4240/tcp
+  notify:
+    - reload firewalld
+  when: (inventory_hostname in groups['k8sworkernodes']) and (global_hostfirewall == "on")
+
+- name: Set firewall rules for ingress trafics on CentOS/Redhat/Rocky-Linux
+  firewalld:
+    zone: public
+    port: "{{ item }}"
+    permanent: yes
+    immediate: yes
+    state: enabled
+  loop:
+    # For ingress trafics via ingress controllers 
+    - 80/tcp
+    - 443/tcp
+    - 1024/tcp
+  notify:
+    - reload firewalld
+  when: ((ansible_facts['os_family']|lower == 'redhat') or (ansible_facts['os_family']|lower == 'rocky')) and (inventory_hostname in groups['k8sworkernodes']) and (global_hostfirewall == "on")
+
+- name: "Set firewall rules on k8s master and worker nodes for Calico on CentOS/RedHat/Rocky-Linux"
+  firewalld:
+    zone: public
+    port: "{{ item }}"
+    permanent: yes
+    immediate: yes
+    state: enabled
+  loop:
+    - 10250/tcp
+    - 30000-32767/tcp
+  notify:
+    - reload firewalld
+  when: (inventory_hostname in groups['k8sworkernodes']) and (global_cni != 'calico') and (global_hostfirewall == "on")
+  
+- name: Set firewall rules for ingress trafics on CentOS/Redhat/Rocky-Linux
+  firewalld:
+    zone: public
+    port: "{{ item }}"
+    permanent: yes
+    immediate: yes
+    state: enabled
+  loop:
+    # For ingress trafics via ingress controllers 
+    - 8080/tcp
+    - 8443/tcp
+  notify:
+    - reload firewalld
+  when: ((ansible_facts['os_family']|lower == 'redhat') or (ansible_facts['os_family']|lower == 'rocky')) and (inventory_hostname in groups['k8sworkernodes']) and (global_hostfirewall == "on")
+
+#- name: Set firewalld trusted zone as the default zone 
+#  become: yes
+#  shell: |
+#    firewall-cmd --set-default-zone trusted 
+#  notify:
+#    - reload firewalld
+#  when: (inventory_hostname in groups['k8sworkernodes']) and (global_cni == "calico")
+
+#- name: Set interface "{{ centos_host_interface }}" in public firewall zone on CentOS/Redhat/Rock-Linux
+#  firewalld:
+#    zone: public
+#    interface: "{{ centos_host_interface }}"
+#    permanent: yes
+#    immediate: yes
+#    state: enabled
+#  notify:
+#    - reload firewalld
+#  when: ((ansible_facts['os_family']|lower == 'redhat') or (ansible_facts['os_family']|lower == 'rocky')) and (global_cni == "calico")
+
+#- name: Set interface {{ centos_host_interface }} in public firewall zone on CentOS/Redhat/Rock-Linux
+#  become: yes
+#  shell: |
+#    firewall-cmd --zone=public --add-interface={{ centos_host_interface }} --permanent
+#  notify:
+#    - reload firewalld
+#  when: ((ansible_facts['os_family']|lower == 'redhat') or (ansible_facts['os_family']|lower == 'rocky')) and (global_cni == "calico")
+
+#- name: Set firewall masquerade Calico CNI on CentOS/Redhat/Rock-Linux
+#  firewalld:
+#    zone: public
+#    masquerade: yes
+#    state: enabled
+#    permanent: yes
+#    immediate: yes
+#  when: ((ansible_facts['os_family']|lower == 'redhat') or (ansible_facts['os_family']|lower == 'rocky')) and (global_cni == "calico")
+
+#- name: Set firewall rules for Calico CNI to allow BGP on CentOS/Redhat/Rock-Linux
+#  firewalld:
+#    zone: public
+#    port: "{{ item }}"
+#    permanent: yes
+#    immediate: yes
+#    state: enabled
+#  loop:
+#    # For Calico CNI
+#    - 179/tcp
+#  notify:
+#    - reload firewalld
+#  when: ((ansible_facts['os_family']|lower == 'redhat') or (ansible_facts['os_family']|lower == 'rocky')) and (global_cni == "calico")
+
+# Next rule required if Calico ipipMode is set to "Always".
+# Not required if ipipMode is set to "CrossSubnet" and all nodes are in same subnet
+#- name: Set firewall rules for Calico CNI to allow protocol 4 (IPinIP tunnel) on CentOS/Redhat/Rock-Linux
+#  shell: /bin/firewall-cmd --permanent --add-protocol=4  --zone public
+#  notify:
+#    - reload firewalld
+#  when: ((ansible_facts['os_family']|lower == 'redhat') or (ansible_facts['os_family']|lower == 'rocky')) and (global_cni == "calico")
+
+# Stop and disable firewalld; use Calico or Cilium to manage IP filtering on Kubernetes nodes interfaces
+- name: Stop and disable firewalld; use CNI to manage IP filtering on Kubernetes nodes interfaces
+  ansible.builtin.service:
+    name: firewalld
+    state: stopped
+    enabled: no
+  when: (inventory_hostname in groups['k8sworkernodes']) and (global_hostfirewall != "on")
+
+

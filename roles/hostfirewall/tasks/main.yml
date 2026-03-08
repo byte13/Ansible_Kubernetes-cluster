@@ -1,0 +1,18 @@
+---
+# tasks file for host-firewall 
+# Import Linux distribution specific playbooks
+- name: Setup host-firewall on master RedHat 
+  import_tasks: rocky-linux_master.yml
+  when: (ansible_facts['os_family']|lower == 'redhat') and (inventory_hostname in groups['k8smasternodes'])
+
+- name: Setup host-firewall on master Rocky Linux 
+  import_tasks: rocky-linux_master.yml
+  when: (ansible_facts['os_family']|lower == 'rocky') and (inventory_hostname in groups['k8smasternodes'])
+
+- name: Setup host-firewall on worker RedHat 
+  import_tasks: rocky-linux_workers.yml
+  when: (ansible_facts['os_family']|lower == 'redhat') and (inventory_hostname in groups['k8sworkernodes'])
+
+- name: Setup host-firewall on worker Rocky Linux 
+  import_tasks: rocky-linux_workers.yml
+  when: (ansible_facts['os_family']|lower == 'rocky') and (inventory_hostname in groups['k8sworkernodes'])

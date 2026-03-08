@@ -6,6 +6,7 @@
 
   roles: 
 #  - dependencies
+  - hostfirewall
 #  - cri
 #  - k8s
 #  - cni
@@ -15,7 +16,7 @@
 #  - ingress-nginx-fabric
 #  - mesh-istio
 #  - admission
-  - certmanager
+#  - certmanager
 #  - neuvector
 #  - rancher
 #  - gitops
@@ -30,6 +31,7 @@
 
   roles: 
 #  - dependencies
+  - hostfirewall
 #  - cri
 #  - k8s
 #  - cni

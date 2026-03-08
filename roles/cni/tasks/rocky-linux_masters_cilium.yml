@@ -9,22 +9,6 @@
 #################
 # Cilium specific
 #################
-- name: Set firewall rules for Cilium CNI to allow Hubble, healthchecks and VXLAN on CentOS/Redhat/Rock-Linux
-  firewalld:
-    zone: public
-    port: "{{ item }}"
-    permanent: yes
-    immediate: yes
-    state: enabled
-  loop:
-    - 8472/udp
-    - 4240/tcp 
-    - 4245/tcp 
-    - 12000/tcp 
-  notify:
-    - reload firewalld
-  when: ((ansible_facts['os_family']|lower == 'redhat') or (ansible_facts['os_family']|lower == 'rocky')) and (global_cni == "cilium")
-
 - name: Download Cilium CLI without proxy and verify checksum
   become: yes
   shell: |

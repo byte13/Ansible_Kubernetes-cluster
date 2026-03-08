@@ -1,0 +1,22 @@
+---
+# vars file for k8s host-firewall on Rocky-Linux/Centos/Redhat
+#
+######################################################
+# Common variables
+#
+
+# Helm URL
+hostfirewall_helm_URL: "https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3"
+# Destination file of Helm installation script
+hostfirewall_helm_script: "/tmp/get_helm.bash"
+
+#
+# End of common varibles
+######################################################
+######################################################
+# CentOS specific
+#
+#
+# End of CentOS specific
+######################################################
+

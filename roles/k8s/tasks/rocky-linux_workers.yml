@@ -19,19 +19,6 @@
 #    regexp: '^([^#].*?\sSELINUX=enforcing\s+sw\s+.*)$'
 #    replace: 'SELINUX=permissive'
 
-- name: "If CNI is not Calico, set firewall rules on k8s worker nodes on CentOS/RedHat/Rocky-Linux"
-  firewalld:
-    zone: public
-    port: "{{ item }}"
-    permanent: yes
-    immediate: yes
-    state: enabled
-  loop:
-    - 10250/tcp
-    - 30000-32767/tcp
-  when: (inventory_hostname in groups['k8sworkernodes']) and (global_cni != 'calico') 
-  notify:
-    - reload firewalld
 
 # Stop and disable firewalld; use Calico to manage IP filtering on Kubernetes nodes interfaces
 # References: https://docs.tigera.io/calico/latest/getting-started/kubernetes/requirements
