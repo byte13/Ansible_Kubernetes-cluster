@@ -59,9 +59,10 @@
 
 - name: Install Cilium CNI using Cilium CLI
   become: no
-  # k8s.requireIPv4PodCIDR="true" means that POD CIDR is inherited from the one specified during kubeadm init
+  # ipam.mode="kubernetes" and k8s.requireIPv4PodCIDR="true" means that POD CIDR is inherited from the one specified during kubeadm init
+  # --encryption=ipsec --set kubeProxyReplacement=strict --set hostFirewall.enabled=true --set encryption.enabled=true  --set encryption.type=wireguard
   shell: |
-    cilium install --version={{ cilium_version }} --set clusterPoolIPv4PodCIDRList={{ centos_cilium_podscidr }}
+    cilium install --version={{ cilium_version }} --set clusterPoolIPv4PodCIDR={{ centos_cilium_podscidr }} --set hostFirewall.enabled=true --set encryption.enabled=true --set encryption.type=wireguard
   when: (inventory_hostname in groups['k8smasternodes']) and (global_cni == "cilium")
 
 - name: Enable Hubble observatory in Cilium using Cilium CLI

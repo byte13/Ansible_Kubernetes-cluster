@@ -6,7 +6,7 @@
 
   roles: 
 #  - dependencies
-  - hostfirewall
+#  - hostfirewall
 #  - cri
 #  - k8s
 #  - cni
@@ -30,9 +30,9 @@
   become_user: root
 
   roles: 
-#  - dependencies
+  - dependencies
   - hostfirewall
-#  - cri
-#  - k8s
-#  - cni
+  - cri
+  - k8s
+  - cni
 #  - cisbenchmark
