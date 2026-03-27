@@ -57,13 +57,21 @@
     rm hubble-linux-${HUBBLE_ARCH}.tar.gz{,.sha256sum}
   when: (inventory_hostname in groups['k8smasternodes']) and (global_cni == "cilium") and (cilium_activate_hubble == "yes") and (global_proxy_required == "yes") 
 
-- name: Install Cilium CNI using Cilium CLI
+- name: Install Cilium CNI using Cilium CLI and don't replace kube-proxy; enable CNI host firewall and wireguard
   become: no
   # ipam.mode="kubernetes" and k8s.requireIPv4PodCIDR="true" means that POD CIDR is inherited from the one specified during kubeadm init
   # --encryption=ipsec --set kubeProxyReplacement=strict --set hostFirewall.enabled=true --set encryption.enabled=true  --set encryption.type=wireguard
   shell: |
     cilium install --version={{ cilium_version }} --set clusterPoolIPv4PodCIDR={{ centos_cilium_podscidr }} --set hostFirewall.enabled=true --set encryption.enabled=true --set encryption.type=wireguard
-  when: (inventory_hostname in groups['k8smasternodes']) and (global_cni == "cilium")
+  when: (inventory_hostname in groups['k8smasternodes']) and (global_cni == "cilium") and (global_replace_kubeproxy != "yes")
+
+- name: Install Cilium CNI using Cilium CLI and replace kube-proxy; enable CNI host firewall and wireguard
+  become: no
+  # ipam.mode="kubernetes" and k8s.requireIPv4PodCIDR="true" means that POD CIDR is inherited from the one specified during kubeadm init
+  # --encryption=ipsec --set kubeProxyReplacement=strict --set hostFirewall.enabled=true --set encryption.enabled=true  --set encryption.type=wireguard
+  shell: |
+    cilium install --version={{ cilium_version }} --set clusterPoolIPv4PodCIDR={{ centos_cilium_podscidr }} --set hostFirewall.enabled=true --set encryption.enabled=true --set encryption.type=wireguard --set kubeProxyReplacement=true
+  when: (inventory_hostname in groups['k8smasternodes']) and (global_cni == "cilium") and (global_replace_kubeproxy == "yes")
 
 - name: Enable Hubble observatory in Cilium using Cilium CLI
   become: no

@@ -14,7 +14,7 @@ become_user: root
 global_display_facts:  "no"
 
 # Define if the nodes operating system must be updated
-global_upgrade_node:   "no"
+global_upgrade_node:   "yes"
 
 # Required CRI - Value used in template filenames; ensure consistency, please.
 #global_cri: "cri-o"
@@ -59,9 +59,11 @@ global_no_proxy:       ".lab.byte13.org,lab.byte13.org,.cluster.local,cluster.lo
 
 # Set next variable to "yes" if one must wait for the master node(s) to be ready before proceeding
 global_wait_masters:   "yes"
+# How many seconds should we wait maximum
 global_wait_seconds:   120 
 
-# Choose CNI type. Could be : calico, cilium.
+# Choose CNI implementation.
+# Can be : calico or cilium, yet.
 #global_cni:            "calico"
 global_cni:            "cilium"
 
@@ -70,7 +72,11 @@ global_cni:            "cilium"
 global_hostfirewall: "off"
 #global_hostfirewall: "on"
 
-# Define IP addrss of Management IP's
+# Define if CNI should be used to manage Services objects (kube-proxy replacement)
+# Works when Cilium CNI, only, is selected (see global_cni variable in this file)
+global_replace_kubeproxy: "yes"
+
+# Define IP addrss of Management system IP's
 global_managementip: "10.13.3.2"
 
 # Define if Gateway API CRD's and experimental CRD's must be installed

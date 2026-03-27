@@ -114,15 +114,6 @@
   notify:
     - enable and start kubelet
 
-# Upload kubelet configuration file 
-#- name: "Experimental - Upload kublet configuration file"
-#  template:
-#    src:   cluster-kubelet-config.j2
-#    dest:  "{{ k8s_cluster_kubelet_configfile }}"
-#    owner: root
-#    group: root
-#    mode:  0640
-
 # Upload kubelet arguments configuration file 
 - name: "Upload kubelet arguments configuration file"
   template:
