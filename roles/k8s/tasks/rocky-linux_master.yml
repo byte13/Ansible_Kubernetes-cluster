@@ -110,7 +110,7 @@
   notify:
     - reload systemd
 
-- name: Initialize Kubernetes cluster using kubeadm
+- name: Initialize Kubernetes cluster using kubeadm and keep kube-proxy (global_replace_kubeproxy=false)
   command: kubeadm init --apiserver-advertise-address={{ k8s_apiserver_advip }} \
                         --service-cidr={{ k8s_services_subnet }} \
                         --pod-network-cidr={{ k8s_pods_subnet }} \
@@ -118,7 +118,7 @@
   register: kubernetes_kubeadminit_output
   when: (inventory_hostname in groups['k8smasternodes']) and (global_replace_kubeproxy != "yes")
 
-- name: Initialize Kubernetes cluster using kubeadm
+- name: Initialize Kubernetes cluster using kubeadm without kube-proxy (global_replace_kubeproxy=true)
   command: kubeadm init --apiserver-advertise-address={{ k8s_apiserver_advip }} \
                         --service-cidr={{ k8s_services_subnet }} \
                         --pod-network-cidr={{ k8s_pods_subnet }} \

@@ -11,10 +11,10 @@ remote_user: user1
 become_user: root
 
 # Define if you want to display facts during playbook run
-global_display_facts:  "no"
+global_display_facts: "no"
 
 # Define if the nodes operating system must be updated
-global_upgrade_node:   "yes"
+global_upgrade_node:  "no"
 
 # Required CRI - Value used in template filenames; ensure consistency, please.
 #global_cri: "cri-o"
@@ -80,9 +80,9 @@ global_replace_kubeproxy: "yes"
 global_managementip: "10.13.3.2"
 
 # Define if Gateway API CRD's and experimental CRD's must be installed
-global_gwapicrds_version:    "v1.4.1"
 global_install_gwapicrds:    "yes"
 global_install_expgwapicrds: "no"
+global_gwapicrds_version:    "v1.5.0"
 
 # Define if GitOps solutions should be deployed in the cluster
 global_gitops: "no"
@@ -91,7 +91,8 @@ global_gitops: "no"
 global_opensearchMaster_fqdn: "winux4100.lab.byte13.org"
 
 # Define mesh networking implementation
-global_mesh_implementation: "istio"
+# global_mesh_implementation: "istio"
+global_mesh_implementation: "cilium"
 #
 # End of common varibles
 ######################################################
