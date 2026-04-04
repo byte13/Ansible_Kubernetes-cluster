@@ -101,12 +101,14 @@
 #  register: masternodes_ready
 #  when: (inventory_hostname in groups['k8smasternodes']) and (global_wait_masters == "yes")
 
-- name: "Wait for api-server and all pods on k8s master node(s) to be ready..."
+#- name: "Wait for api-server and all pods on k8s master node(s) to be ready..."
+- name: "Wait for kube-apiserver-{{ inventory_hostname }} on master node(s) to be ready..."
   become: no
   shell: |
-    sleep {{ global_wait_seconds }}
-    # Keep the s at the end
-    kubectl wait pod --all -n kube-system --for condition=ContainersReady --timeout={{ global_wait_seconds }}s
+    #sleep {{ global_wait_seconds }}
+    # Keep the s at the end of the line (it means, timeout unit is seconds)
+    # kubectl wait pods --all -n kube-system --for condition=ContainersReady --timeout={{ global_wait_seconds }}s
+    kubectl wait pods -n kube-system kube-apiserver-{{ inventory_hostname }} --for condition=Ready --timeout={{ global_wait_seconds }}s
   register: masternodes_containers_ready
   when: (inventory_hostname in groups['k8smasternodes']) and (global_wait_masters == "yes")
 

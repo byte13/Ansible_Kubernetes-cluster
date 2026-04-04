@@ -82,7 +82,8 @@ global_managementip: "10.13.3.2"
 # Define if Gateway API CRD's and experimental CRD's must be installed
 global_install_gwapicrds:    "yes"
 global_install_expgwapicrds: "no"
-global_gwapicrds_version:    "v1.5.0"
+global_gwapicrds_version:    "v1.4.1"
+#global_gwapicrds_version:    "v1.5.1"
 
 # Define if GitOps solutions should be deployed in the cluster
 global_gitops: "no"

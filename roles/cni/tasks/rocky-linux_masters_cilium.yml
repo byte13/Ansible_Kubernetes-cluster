@@ -60,17 +60,19 @@
 - name: Install Cilium CNI using Cilium CLI and don't replace kube-proxy; enable CNI host firewall and wireguard
   become: no
   # ipam.mode="kubernetes" and k8s.requireIPv4PodCIDR="true" means that POD CIDR is inherited from the one specified during kubeadm init
-  # --encryption=ipsec --set kubeProxyReplacement=strict --set hostFirewall.enabled=true --set encryption.enabled=true  --set encryption.type=wireguard
+  # --encryption=ipsec --set kubeProxyReplacement=strict --set hostFirewall.enabled=true --set encryption.enabled=true  --set encryption.type=wireguard --set gatewayAPI.enabled=true
   shell: |
-    cilium install --version={{ cilium_version }} --set clusterPoolIPv4PodCIDR={{ centos_cilium_podscidr }} --set hostFirewall.enabled=true --set encryption.enabled=true --set encryption.type=wireguard
+    #cilium install --version={{ cilium_version }} --set clusterPoolIPv4PodCIDR={{ centos_cilium_podscidr }} --set hostFirewall.enabled=true --set encryption.enabled=true --set encryption.type=wireguard --set gatewayAPI.enabled=true --set gatewayAPI.hostNetwork.enabled=true
+    cilium install --version={{ cilium_version }} --set clusterPoolIPv4PodCIDR={{ centos_cilium_podscidr }} --set hostFirewall.enabled=true --set encryption.enabled=true --set encryption.type=wireguard --set gatewayAPI.enabled=true
   when: (inventory_hostname in groups['k8smasternodes']) and (global_cni == "cilium") and (global_replace_kubeproxy != "yes")
 
 - name: Install Cilium CNI using Cilium CLI and replace kube-proxy; enable CNI host firewall and wireguard
   become: no
   # ipam.mode="kubernetes" and k8s.requireIPv4PodCIDR="true" means that POD CIDR is inherited from the one specified during kubeadm init
-  # --encryption=ipsec --set kubeProxyReplacement=strict --set hostFirewall.enabled=true --set encryption.enabled=true  --set encryption.type=wireguard
+  # --encryption=ipsec --set kubeProxyReplacement=strict --set hostFirewall.enabled=true --set encryption.enabled=true  --set encryption.type=wireguard --set gatewayAPI.enabled=true
   shell: |
-    cilium install --version={{ cilium_version }} --set clusterPoolIPv4PodCIDR={{ centos_cilium_podscidr }} --set hostFirewall.enabled=true --set encryption.enabled=true --set encryption.type=wireguard --set kubeProxyReplacement=true
+    #cilium install --version={{ cilium_version }} --set clusterPoolIPv4PodCIDR={{ centos_cilium_podscidr }} --set hostFirewall.enabled=true --set encryption.enabled=true --set encryption.type=wireguard --set kubeProxyReplacement=true --set gatewayAPI.enabled=true --set gatewayAPI.hostNetwork.enabled=true
+    cilium install --version={{ cilium_version }} --set clusterPoolIPv4PodCIDR={{ centos_cilium_podscidr }} --set hostFirewall.enabled=true --set encryption.enabled=true --set encryption.type=wireguard --set kubeProxyReplacement=true --set gatewayAPI.enabled=true
   when: (inventory_hostname in groups['k8smasternodes']) and (global_cni == "cilium") and (global_replace_kubeproxy == "yes")
 
 - name: Enable Hubble observatory in Cilium using Cilium CLI

@@ -5,12 +5,13 @@
   become_user: root
 
   roles: 
-#  - dependencies
-#  - hostfirewall
-#  - cri
-#  - k8s
-#  - cni
-#  - auditing
+  - dependencies
+  - hostfirewall
+  - cri
+  - k8s
+  - gatewayapi-crds
+  - cni
+  - auditing
 #  - ingress-kong
 #  - ingress-haproxy
 #  - ingress-nginx-fabric
