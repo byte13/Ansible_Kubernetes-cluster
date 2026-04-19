@@ -48,63 +48,75 @@
 - name: Download Hubble CLI via proxy and verify checksum
   become: yes
   shell: |
-    #HUBBLE_VERSION=$(curl --proxy {{ global_https_proxy }} -s https://raw.githubusercontent.com/cilium/hubble/master/stable.txt)
-    HUBBLE_VERSION=$(curl --proxy {{ global_https_proxy }} -s https://raw.githubusercontent.com/cilium/hubble/main/stable.txt
+    # HUBBLE_VERSION=$(curl --proxy {{ global_https_proxy }} -s https://raw.githubusercontent.com/cilium/hubble/master/stable.txt)
+    HUBBLE_VERSION=$(curl --proxy {{ global_https_proxy }} -s https://raw.githubusercontent.com/cilium/hubble/main/stable.txt)
     HUBBLE_ARCH=amd64
     if [ "$(uname -m)" = "aarch64" ]; then HUBBLE_ARCH=arm64; fi
-    curl --proxy {{ global_https_proxy }} -L --fail --remote-name-all https://github.com/cilium/hubble/releases/download/$HUBBLE_VERSION/hubble-linux-${HUBBLE_ARCH}.tar.gz{,.sha256sum}
+    curl --proxy {{ global_https_proxy }} -L --fail --remote-name-all https://github.com/cilium/hubble/releases/download/${HUBBLE_VERSION}/hubble-linux-${HUBBLE_ARCH}.tar.gz{,.sha256sum}
     sha256sum --check hubble-linux-${HUBBLE_ARCH}.tar.gz.sha256sum
     tar xzvfC hubble-linux-${HUBBLE_ARCH}.tar.gz /usr/local/bin
     rm hubble-linux-${HUBBLE_ARCH}.tar.gz{,.sha256sum}
   when: (inventory_hostname in groups['k8smasternodes']) and (global_cni == "cilium") and (cilium_activate_hubble == "yes") and (global_proxy_required == "yes") 
 
-- name: Install Cilium CNI using Cilium CLI and don't replace kube-proxy; enable CNI host firewall and wireguard
+- name: Install Cilium CNI using Cilium CLI
   become: no
-  # ipam.mode="kubernetes" and k8s.requireIPv4PodCIDR="true" means that POD CIDR is inherited from the one specified during kubeadm init
-  # --encryption=ipsec --set kubeProxyReplacement=strict --set hostFirewall.enabled=true --set encryption.enabled=true  --set encryption.type=wireguard --set gatewayAPI.enabled=true
   shell: |
-    #cilium install --version={{ cilium_version }} --set clusterPoolIPv4PodCIDR={{ centos_cilium_podscidr }} --set hostFirewall.enabled=true --set encryption.enabled=true --set encryption.type=wireguard --set gatewayAPI.enabled=true --set gatewayAPI.hostNetwork.enabled=true
-    cilium install --version={{ cilium_version }} --set clusterPoolIPv4PodCIDR={{ centos_cilium_podscidr }} --set hostFirewall.enabled=true --set encryption.enabled=true --set encryption.type=wireguard --set gatewayAPI.enabled=true
-  when: (inventory_hostname in groups['k8smasternodes']) and (global_cni == "cilium") and (global_replace_kubeproxy != "yes")
+    cilium install --version={{ centos_cilium_version }} \
+      #--set ipam.operator.clusterPoolIPv4PodCIDR={{ centos_cilium_podscidr }} \
+      #--set clusterPoolIPv4PodCIDRList[0]="{{ centos_cilium_podscidr }}" \
+      #--set clusterPoolIPv4MaskSize: "{{ centos_cilium_nodemasksize }}" \
+      # Note that ipam.mode="kubernetes" and k8s.requireIPv4PodCIDR="true" means that POD CIDR is \
+      #      inherited from the one specified during kubeadm init \
+      --set ipam.mode="{{ centos_cilium_ipammode }}" \
+      --set k8s.requireIPv4PodCIDR="true" \
+      --set hostFirewall.enabled="{{ centos_cilium_ciliumfwstate }}" \
+      --set encryption.enabled="true" \ 
+      --set encryption.type="wireguard" \
+      --set kubeProxyReplacement="{{ global_replace_kubeproxy }}" \
+      --set gatewayAPI.enabled="true"
+  when: (inventory_hostname in groups['k8smasternodes']) and (global_cni == "cilium") and (centos_cilium_install_useciliumcli == "yes")
 
-- name: Install Cilium CNI using Cilium CLI and replace kube-proxy; enable CNI host firewall and wireguard
+- name: Add Cilium CNI Helm repository
   become: no
-  # ipam.mode="kubernetes" and k8s.requireIPv4PodCIDR="true" means that POD CIDR is inherited from the one specified during kubeadm init
-  # --encryption=ipsec --set kubeProxyReplacement=strict --set hostFirewall.enabled=true --set encryption.enabled=true  --set encryption.type=wireguard --set gatewayAPI.enabled=true
   shell: |
-    #cilium install --version={{ cilium_version }} --set clusterPoolIPv4PodCIDR={{ centos_cilium_podscidr }} --set hostFirewall.enabled=true --set encryption.enabled=true --set encryption.type=wireguard --set kubeProxyReplacement=true --set gatewayAPI.enabled=true --set gatewayAPI.hostNetwork.enabled=true
-    cilium install --version={{ cilium_version }} --set clusterPoolIPv4PodCIDR={{ centos_cilium_podscidr }} --set hostFirewall.enabled=true --set encryption.enabled=true --set encryption.type=wireguard --set kubeProxyReplacement=true --set gatewayAPI.enabled=true
-  when: (inventory_hostname in groups['k8smasternodes']) and (global_cni == "cilium") and (global_replace_kubeproxy == "yes")
+    helm repo add cilium {{ centos_cilium_helm_repository }}   
+  when: (inventory_hostname in groups['k8smasternodes']) and (global_cni == "cilium") and (centos_cilium_install_useciliumcli == "no")
+
+- name: Upload Clilium controller helm chart value file to {{ centos_cilium_helm_valuesfile }} 
+  become: no
+  template:
+    src:   cilium-helm-values.j2 
+    dest:  "{{ centos_cilium_helm_valuesfile}}"
+    mode:  0640
+  when: (inventory_hostname in groups['k8smasternodes']) and (global_cni == "cilium") and (centos_cilium_install_useciliumcli == "no")
+
+- name: Install CILIUM CNI using Helm chart 
+  become: no
+  shell: |
+    helm install cilium cilium/cilium --version {{ centos_cilium_version }} \
+          --namespace {{ centos_cilium_namespace }} \
+          #--set ipam.operator.clusterPoolIPv4PodCIDR="{{ centos_cilium_podscidr }}" \
+          #--set clusterPoolIPv4MaskSize: "{{ centos_cilium_nodemasksize }}" \
+          #--set clusterPoolIPv4PodCIDRList[0]="{{ centos_cilium_podscidr }}" \
+          # ipam.mode="kubernetes" and k8s.requireIPv4PodCIDR="true" means that POD CIDR is \
+          #      inherited from the one specified during kubeadm init \
+          --set ipam.mode="{{ centos_cilium_ipammode }}" \
+          --set k8s.requireIPv4PodCIDR="true" \
+          --set hostFirewall.enabled="{{ centos_cilium_ciliumfwstate }}" \
+          --set encryption.enabled="true" \ 
+          --set encryption.type="wireguard" \ 
+          --set kubeProxyReplacement="{{ global_replace_kubeproxy }}" \ 
+          --set gatewayAPI.enabled="true" \
+  when: (inventory_hostname in groups['k8smasternodes']) and (global_cni == "cilium") and (centos_cilium_install_useciliumcli == "no")
+
+#- name: "Remove {{ centos_cilium_helm_valuesfile }} from remote host"
+#  become: no
+#  file:
+#    path: "{{ centos_cilium_helm_valuesfile }}"
+#    state: absent
 
 - name: Enable Hubble observatory in Cilium using Cilium CLI
   become: no
   shell: |
     cilium hubble enable
   when: (inventory_hostname in groups['k8smasternodes']) and (global_cni == "cilium") and (cilium_activate_hubble == "yes")
-
-# - name: Add Cilium CNI Helm repository
-#   become: no
-#   shell: |
-#     helm repo add cilium {{ centos_cilium_helm_repository }}   
-#   when: (inventory_hostname in groups['k8smasternodes']) and (global_cni == "cilium")
-
-# - name: Upload Clilium controller helm chart value file to {{ centos_cilium_helm_valuesfile }} 
-#   become: no
-#   template:
-#     src:   cilium-helm-values.j2 
-#     dest:  "{{ centos_cilium_helm_valuesfile}}"
-#     mode:  0640
-#   when: (inventory_hostname in groups['k8smasternodes']) and (centos_cni == "cilium")
-
-# - name: Install CILIUM CNI using Helm chart 
-#   become: no
-#   shell: |
-#     # helm install {{ centos_cilium_helm_chart }} --create-namespace --namespace {{ centos_cilium_namespace }} --version {{ ingress_cilium_version }} -f {{ ingress_cilium_helm_valuesfile }}
-#     helm install cilium cilium/cilium --version {{ centos_cilium_version }} --namespace {{ centos_cilium_namespace }} --set hostFirewall.enabled=true
-#   when: (inventory_hostname in groups['k8smasternodes']) and (centos_cni == "cilium")
-
-# - name: "Remove {{ centos_cilium_helm_valuesfile }} from remote host"
-#   become: no
-#   file:
-#     path: "{{ centos_cilium_helm_valuesfile }}"
-#     state: absent

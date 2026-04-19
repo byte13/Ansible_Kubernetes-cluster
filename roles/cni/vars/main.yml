@@ -39,7 +39,7 @@ centos_cni:  "{{ global_cni }}"
 #centos_cni: calico
 #centos_cni: cilium
 
-centos_host_interface: enp0s3
+centos_host_interface: "enp0s3"
 
 # Calico CNI on CentOS related variables 
 #
@@ -54,14 +54,19 @@ centos_calico_netmgr_configfile: "/etc/NetworkManager/conf.d/calico.conf"
 
 # Cilium CNI on CentOS related variables 
 #
-centos_cilium_version: "1.18.5"
+centos_cilium_version: "1.19.3"
+centos_cilium_install_useciliumcli: "yes"
 centos_cilium_namespace: "kube-system"
 centos_cilium_helm_reponame: "cilium"
 centos_cilium_helm_repository: "https://helm.cilium.io/"
 centos_cilium_helm_chart: "{{centos_cilium_helm_reponame}} {{centos_cilium_helm_reponame}}/cilium"
 centos_cilium_helm_valuesfile: "/tmp/cilium-helm-values.yaml"
-centos_cilium_podscidr: "10.100.0.0"
-centos_cilium_usekubeadmpodscidr: "true"
+# See https://docs.cilium.io/en/stable/network/kubernetes/ipam/#configuring-ipam-modes
+# Inherit pod CIDR from kubeadm settings
+centos_cilium_ipammode: "kubernetes"
+centos_cilium_podscidr: "{{ global_pods_cidr }}"
+centos_cilium_nodemasksize: "24"
+centos_cilium_ciliumfwstate: "true"
 
 #
 # End of CentOS specific

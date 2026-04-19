@@ -74,7 +74,7 @@ global_hostfirewall: "off"
 
 # Define if CNI should be used to manage Services objects (kube-proxy replacement)
 # Works when Cilium CNI, only, is selected (see global_cni variable in this file)
-global_replace_kubeproxy: "yes"
+global_replace_kubeproxy: "true"
 
 # Define IP addrss of Management system IP's
 global_managementip: "10.13.3.2"
