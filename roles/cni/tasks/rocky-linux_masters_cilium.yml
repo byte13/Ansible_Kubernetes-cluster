@@ -63,12 +63,12 @@
   shell: |
     cilium install --version={{ centos_cilium_version }} \
       #--set ipam.operator.clusterPoolIPv4PodCIDR={{ centos_cilium_podscidr }} \
-      #--set clusterPoolIPv4PodCIDRList[0]="{{ centos_cilium_podscidr }}" \
-      #--set clusterPoolIPv4MaskSize: "{{ centos_cilium_nodemasksize }}" \
+      --set ipam.operator.clusterPoolIPv4PodCIDRList="{{ centos_cilium_podscidr }}" \
+      --set ipam.operator.clusterPoolIPv4MaskSize: "{{ centos_cilium_nodemasksize }}" \
       # Note that ipam.mode="kubernetes" and k8s.requireIPv4PodCIDR="true" means that POD CIDR is \
       #      inherited from the one specified during kubeadm init \
       --set ipam.mode="{{ centos_cilium_ipammode }}" \
-      --set k8s.requireIPv4PodCIDR="true" \
+      #--set k8s.requireIPv4PodCIDR="true" \
       --set hostFirewall.enabled="{{ centos_cilium_ciliumfwstate }}" \
       --set encryption.enabled="true" \ 
       --set encryption.type="wireguard" \
@@ -96,12 +96,12 @@
     helm install cilium cilium/cilium --version {{ centos_cilium_version }} \
           --namespace {{ centos_cilium_namespace }} \
           #--set ipam.operator.clusterPoolIPv4PodCIDR="{{ centos_cilium_podscidr }}" \
-          #--set clusterPoolIPv4MaskSize: "{{ centos_cilium_nodemasksize }}" \
-          #--set clusterPoolIPv4PodCIDRList[0]="{{ centos_cilium_podscidr }}" \
+          --set ipam.operator.clusterPoolIPv4MaskSize: "{{ centos_cilium_nodemasksize }}" \
+          --set ipam.operator.clusterPoolIPv4PodCIDRList="{{ centos_cilium_podscidr }}" \
           # ipam.mode="kubernetes" and k8s.requireIPv4PodCIDR="true" means that POD CIDR is \
           #      inherited from the one specified during kubeadm init \
           --set ipam.mode="{{ centos_cilium_ipammode }}" \
-          --set k8s.requireIPv4PodCIDR="true" \
+          #--set k8s.requireIPv4PodCIDR="true" \
           --set hostFirewall.enabled="{{ centos_cilium_ciliumfwstate }}" \
           --set encryption.enabled="true" \ 
           --set encryption.type="wireguard" \ 

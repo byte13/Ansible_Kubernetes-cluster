@@ -63,7 +63,8 @@ centos_cilium_helm_chart: "{{centos_cilium_helm_reponame}} {{centos_cilium_helm_
 centos_cilium_helm_valuesfile: "/tmp/cilium-helm-values.yaml"
 # See https://docs.cilium.io/en/stable/network/kubernetes/ipam/#configuring-ipam-modes
 # Inherit pod CIDR from kubeadm settings
-centos_cilium_ipammode: "kubernetes"
+#centos_cilium_ipammode: "kubernetes"
+centos_cilium_ipammode: "cluster-pool"
 centos_cilium_podscidr: "{{ global_pods_cidr }}"
 centos_cilium_nodemasksize: "24"
 centos_cilium_ciliumfwstate: "true"
