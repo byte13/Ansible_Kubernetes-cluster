@@ -74,6 +74,7 @@ global_hostfirewall: "off"
 
 # Define if CNI should be used to manage Services objects (kube-proxy replacement)
 # Works when Cilium CNI, only, is selected (see global_cni variable in this file)
+#global_replace_kubeproxy: "false"
 global_replace_kubeproxy: "true"
 
 # Define IP addrss of Management system IP's
@@ -82,6 +83,8 @@ global_managementip: "10.13.3.2"
 # Define if Gateway API CRD's and experimental CRD's must be installed
 global_install_gwapicrds:    "yes"
 global_install_expgwapicrds: "no"
+# On 14.05.2026, Cilium seems to support CRD's version 1.4.1, only
+# See installation guide on https://docs.cilium.io/en/stable/network/servicemesh/gateway-api/gateway-api/
 global_gwapicrds_version:    "v1.4.1"
 #global_gwapicrds_version:    "v1.5.1"
 
@@ -89,7 +92,7 @@ global_gwapicrds_version:    "v1.4.1"
 global_gitops: "no"
 
 # Define OpenSearch master server FQDN
-global_opensearchMaster_fqdn: "winux4100.lab.byte13.org"
+global_opensearchmaster_fqdn: "winux4100.lab.byte13.org"
 
 # Define mesh networking implementation
 # global_mesh_implementation: "istio"

@@ -4,15 +4,15 @@
   become_method: sudo
   become_user: root
 
-  roles: 
-#  - dependencies
-#  - hostfirewall
-#  - cri
-#  - k8s
-#  - gatewayapi-crds
+  roles:
+  - dependencies
+  - hostfirewall
+  - cri
+  - k8s
+  - gatewayapi-crds
   - cni
 #  - auditing
-#  - ingress-kong
+  - ingress-kong
 #  - ingress-haproxy
 #  - ingress-nginx-fabric
 #  - mesh-istio
@@ -31,9 +31,9 @@
   become_user: root
 
   roles: 
-#  - dependencies
-#  - hostfirewall
-#  - cri
-#  - k8s
-#  - cni
+  - dependencies
+  - hostfirewall
+  - cri
+  - k8s
+  - cni
 #  - cisbenchmark

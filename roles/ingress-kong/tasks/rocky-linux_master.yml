@@ -10,13 +10,13 @@
 # Kong specific
 ##################
 # Installation according to https://charts.konghq.com/
-- name: Install Gateway API CRDs using Helm chart
-  become: no
-  shell: |
-    kubectl delete -f {{ centos_kong_gwapi_crdsurl }}
-    kubectl apply -f {{ centos_kong_gwapi_crdsurl }}
-    # Next line to install experimental CRDs, typically for TCProutes or UDProutes
-  when: (inventory_hostname in groups['k8smasternodes']) and (centos_ingress == "kong")
+#- name: Install Gateway API CRDs using Helm chart
+  # become: no
+  # shell: |
+  #   kubectl delete -f {{ centos_kong_gwapi_crdsurl }}
+  #   kubectl apply -f {{ centos_kong_gwapi_crdsurl }}
+  #   # Next line to install experimental CRDs, typically for TCProutes or UDProutes
+  # when: (inventory_hostname in groups['k8smasternodes']) and (centos_ingress == "kong")
 
 - name: Add Kong controller Helm repository
   become: no

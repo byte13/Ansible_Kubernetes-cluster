@@ -116,7 +116,7 @@
                         --pod-network-cidr={{ k8s_pods_subnet }} \
                         --upload-certs
   register: kubernetes_kubeadminit_output
-  when: (inventory_hostname in groups['k8smasternodes']) and (global_replace_kubeproxy != "yes")
+  when: (inventory_hostname in groups['k8smasternodes']) and (global_replace_kubeproxy != "true")
 
 - name: Initialize Kubernetes cluster using kubeadm without kube-proxy (global_replace_kubeproxy=true)
   command: kubeadm init --apiserver-advertise-address={{ k8s_apiserver_advip }} \
@@ -125,7 +125,7 @@
                         --upload-certs \
                         --skip-phases=addon/kube-proxy
   register: kubernetes_kubeadminit_output
-  when: (inventory_hostname in groups['k8smasternodes']) and (global_replace_kubeproxy == "yes")
+  when: (inventory_hostname in groups['k8smasternodes']) and (global_replace_kubeproxy == "true")
 
 #- debug:
 #  msg: "{{ kubernetes_join_worker_command.stdout }}"
