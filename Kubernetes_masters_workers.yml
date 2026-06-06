@@ -11,7 +11,7 @@
   - k8s
   - gatewayapi-crds
   - cni
-#  - auditing
+  - auditing
 #  - ingress-kong
 #  - ingress-haproxy
 #  - ingress-nginx-fabric
