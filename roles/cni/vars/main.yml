@@ -54,7 +54,8 @@ centos_calico_netmgr_configfile: "/etc/NetworkManager/conf.d/calico.conf"
 
 # Cilium CNI on CentOS related variables 
 #
-centos_cilium_version: "1.19.4"
+#centos_cilium_version: "1.19.4"
+centos_cilium_version: "1.20.0-pre.3"
 centos_cilium_install_useciliumcli: "yes"
 centos_cilium_namespace: "kube-system"
 centos_cilium_helm_reponame: "cilium"

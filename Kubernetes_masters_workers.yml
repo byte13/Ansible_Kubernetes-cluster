@@ -12,7 +12,7 @@
   - gatewayapi-crds
   - cni
 #  - auditing
-  - ingress-kong
+#  - ingress-kong
 #  - ingress-haproxy
 #  - ingress-nginx-fabric
 #  - mesh-istio
