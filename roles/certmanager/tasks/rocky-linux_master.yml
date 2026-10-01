@@ -36,7 +36,7 @@
                  --set crds.enabled=true \
                  --verify \
                  --keyring ./{{ centos_certmanager_gpgkeyringfile }}
-    # Instalation from legacy repository
+    # Installation from legacy repository
     #helm install {{ centos_certmanager_helm_chart }} -f {{ certmanager_helmvaluesfile }} --create-namespace --namespace {{ centos_certmanager_namespace }} --version {{ certmanager_version }} --set crds.enabled=truer_namespace }}
     #helm install {{ centos_certmanager_helm_chart }} --create-namespace --namespace {{ centos_certmanager_namespace }} --version {{ certmanager_version }} --set crds.enabled=true
     #kubectl apply -f {{ centos_certmanager_manifesturl }}
