@@ -32,8 +32,8 @@ global_services_cidr: "10.200.0.0/16"
 # References:
 #         https://github.com/cri-o/cri-o
 #         https://kubernetes.io/releases/
-global_k8s_version: "v1.36"
-global_k8s_minorversion: "1.36.1"
+global_k8s_version: "v1.37"
+global_k8s_minorversion: "1.37.1"
 
 # dnf/yum repository for Kubernetes
 global_k8s_reponame1: "kubernetes"
@@ -59,7 +59,7 @@ global_no_proxy:       ".lab.byte13.org,lab.byte13.org,.cluster.local,cluster.lo
 
 # Set next variable to "yes" if one must wait for the master node(s) to be ready before proceeding
 global_wait_masters:   "yes"
-# How many seconds should we wait maximum
+# How many seconds should we wait maximum since K8S startup
 global_wait_seconds:   120 
 
 # Choose CNI implementation.
@@ -86,8 +86,8 @@ global_install_expgwapicrds: "no"
 # On 14.05.2026, Cilium seems to support CRD's version 1.4.1, only
 # See installation guide on https://docs.cilium.io/en/stable/network/servicemesh/gateway-api/gateway-api/
 # For Cilium 1.19.4
-#global_gwapicrds_version:    "v1.4.1"
-global_gwapicrds_version:    "v1.5.1"
+#global_gwapicrds_version:    "v1.5.1"
+global_gwapicrds_version:    "v1.6.2"
 
 # Define if GitOps solutions should be deployed in the cluster
 global_gitops: "no"
