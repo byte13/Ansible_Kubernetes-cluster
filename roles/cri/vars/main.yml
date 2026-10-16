@@ -66,6 +66,7 @@ centos_containerd_envfile: "/etc/sysconfig"
 # Next line to define containerd system startup file
 centos_containerd_startupfile: "/usr/lib/systemd/system/containerd.service"
 
+
 # Next repo required to install containerd CRI
 centos_docker_reponame: "docker-ce"
 centos_docker_repodesc: "Stable release of docker-ce"

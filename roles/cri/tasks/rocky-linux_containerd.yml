@@ -102,14 +102,15 @@
   #   backup: yes
 
 # Upload containerd configuration file
-# - name: "Upload containerd configuration file {{ cri_containerd_configfile }}"  
-#   template:
-#     src:   cri.conf.j2
-#     dest:   "{{ cri_crio_configfile }}"
-#     owner: root
-#     group: root
-#     mode:  0640
-#     backup: yes
+# 
+- name: "Upload containerd configuration file {{ cri_containerd_configfile }}"  
+   template:
+     src:   config.toml.j2
+     dest:   "{{ cri_containerd_configfile }}"
+     owner: root
+     group: root
+     mode:  0640
+     backup: yes
 
 # Remove possible containerd bridge configuration file
 - name: Remove possible containerd bridge configuration file {{ cri_bridge_configfile }}
