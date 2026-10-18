@@ -9,8 +9,8 @@
   - hostfirewall
   - cri
   - k8s
-  - gatewayapi-crds
   - cni
+  - gatewayapi-crds
   - auditing
 #  - ingress-kong
 #  - ingress-haproxy
