@@ -102,7 +102,7 @@
   #   backup: yes
 
 # Upload containerd configuration file
-- name: "Upload containerd configuration file {{ cri_containerd_configfile }}"  
+- name: "Upload containerd configuration file {{ cri_containerd_configfile }} to enable seLinux"  
   template:
     src:   config.toml.j2
     dest:   "{{ cri_containerd_configfile }}"
