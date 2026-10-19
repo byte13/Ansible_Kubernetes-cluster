@@ -80,16 +80,47 @@
       # Environment=HTTPS_PROXY={{ global_https_proxy }}
       # Environment=NO_PROXY={{ global_no_proxy }}
   when: global_proxy_required == "yes"
+    
+# - name: "Ensure CRI is enabled in "{{ cri_containerd_configfile }}"
+#   ansible.builtin.lineinfile:
+#     path: "{{ cri_containerd_configfile }}"
+#     regexp: '^disabled_plugins = \[\"cri\"\]'
+#     line: '#disabled_plugins = ["cri"]'
+#     state: present
+#     owner: root
+#     group: root
+#     mode: '0640'
 
-- name: "Ensure CRI is enabled in /etc/containerd/config.toml"
-  ansible.builtin.lineinfile:
-    path: /etc/containerd/config.toml
-    regexp: '^disabled_plugins = \[\"cri\"\]'
-    line: '#disabled_plugins = ["cri"]'
-    state: present
-    owner: root
-    group: root
-    mode: '0640'
+- name: Check whether config is already version 4
+  become: true
+  ansible.builtin.command: grep -q '^version = 4' {{ cri_containerd_configfile }}
+  register: containerd_cfg_v4
+  failed_when: false
+  changed_when: false
+
+- name: Generate default containerd config
+  become: true
+  ansible.builtin.shell: |
+    cp {{ cri_containerd_configfile }} {{ cri_containerd_configfile }}_orig
+    containerd config default > {{ cri_containerd_configfile }}
+  when: containerd_cfg_v4.rc != 0
+  notify: restart containerd
+
+- name: Enable SELinux support in containerd
+  become: true
+  ansible.builtin.replace:
+    path: "{{ cri_containerd_configfile }}"
+    regexp: '^(\s*)enable_selinux\s*=\s*false'
+    replace: '\1enable_selinux = true'
+  notify: restart containerd
+
+- name: Use systemd cgroup driver
+  become: true
+  ansible.builtin.replace:
+    path: "{{ cri_containerd_configfile }}"
+    regexp: '^(\s*)SystemdCgroup\s*=\s*false'
+    replace: '\1SystemdCgroup = true'
+  notify: restart containerd
 
 # Upload registries configuration file
 #- name: "Upload registries configuration file to {{ cri_registries_configfile }}"  
@@ -100,16 +131,6 @@
   #   group: root
   #   mode:  0640
   #   backup: yes
-
-# Upload containerd configuration file
-- name: "Upload containerd configuration file {{ cri_containerd_configfile }} to enable seLinux"  
-  template:
-    src:   config.toml.j2
-    dest:   "{{ cri_containerd_configfile }}"
-    owner: root
-    group: root
-    mode:  0640
-    backup: yes
 
 # Remove possible containerd bridge configuration file
 - name: Remove possible containerd bridge configuration file {{ cri_bridge_configfile }}

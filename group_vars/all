@@ -58,9 +58,9 @@ global_no_proxy:       ".lab.byte13.org,lab.byte13.org,.cluster.local,cluster.lo
 #global_no_proxy:       "lab.byte13.org,cluster.local,localhost,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"
 
 # Set next variable to "yes" if one must wait for the master node(s) to be ready before proceeding
-global_wait_masters:   "yes"
+global_wait_masters:   "no"
 # How many seconds should we wait maximum since K8S startup
-global_wait_seconds:   120 
+global_wait_seconds:   30 
 
 # Choose CNI implementation.
 # Can be : calico or cilium, yet.

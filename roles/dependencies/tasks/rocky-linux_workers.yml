@@ -106,6 +106,7 @@
     state: latest
   loop:
     - container-selinux
+    - setools-console
     - curl
     - podman
     # Next one for managing firewalld
