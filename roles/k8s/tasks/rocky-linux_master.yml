@@ -79,13 +79,11 @@
   when: k8s_reset_cluster == "yes"
 
 # Note that Kubernetes dnf/yum repository has been added by dependencies role
-# crictl is a CLI by Kubernetes to interact with installed CRI; it is required to deploy Kubernetes with kubeadm
 - name: "Install Kubernetes packages: {{ centos_tc_pkgname }}, {{ centos_nettools_pkgname }}, {{ centos_kubeadm_pkgname }}, {{ centos_kubelet_pkgname }}, {{ centos_kubectl_pkgname }}"
   dnf:
     name:
       - "{{ centos_tc_pkgname }}"
       - "{{ centos_nettools_pkgname }}"
-      - "{{ centos_critools_pkgname }}"
       - "{{ centos_kubeadm_pkgname }}-{{ k8s_version }}"
       - "{{ centos_kubelet_pkgname }}-{{ k8s_version }}"
       - "{{ centos_kubectl_pkgname }}-{{ k8s_version }}"

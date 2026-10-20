@@ -5,7 +5,10 @@
 # Common variables
 #
 #
-#critools_version: "{{ global_k8s_minorversion }}"
+# Variable required to install crictl
+cri_critools_version: "{{ global_k8s_minorversion }}"
+#centos_critools_pkgname: "cri-tools-{{critools_version}}"
+cri_critools_pkgname: "cri-tools"
 
 # CRI pods subnet
 #     Ensure chosen subnet doesn't conflict with enterprise subnet that pods should connect to.

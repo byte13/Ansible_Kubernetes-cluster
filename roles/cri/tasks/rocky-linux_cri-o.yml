@@ -44,6 +44,15 @@
   notify:
     - enable crio
 
+# Installation of crictl
+# crictl is a CLI by Kubernetes to interact with installed CRI; it is required to deploy Kubernetes with kubeadm
+- name: "Install crictl packages: {{ cri_critools_pkgname }}"
+  dnf:
+    name:
+      - "{{ cri_critools_pkgname }}"
+    state: present
+    update_cache: yes
+
 # Possibly remove proxy environment variables in /etc/sysconfig/crio 
 - name: No proxy required - Remove proxy variable from {{ centos_crio_envfile }} 
   ansible.builtin.blockinfile:

@@ -69,11 +69,6 @@ centos_selinux: "yes"
 centos_selinux_state: "enforcing"
 #centos_selinux_state: "permissive"
 
-# Variable required to install crictl
-critools_version: "{{ global_k8s_minorversion }}"
-#centos_critools_pkgname: "cri-tools-{{critools_version}}"
-centos_critools_pkgname: "cri-tools"
-
 # yum repository for Kubernetes
 centos_k8s_reponame1: "{{ global_k8s_reponame1 }}"
 centos_k8s_repodesc1:  "{{ global_k8s_repodesc1 }}"
