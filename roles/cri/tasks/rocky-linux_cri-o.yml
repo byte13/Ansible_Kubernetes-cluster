@@ -91,7 +91,7 @@
     backup: yes
 
 # Upload CRI-O configuration file
-- name: "Upload CRI-O configuration file {{ crio_crio_configfile }}"  
+- name: "Upload CRI-O configuration file {{ cri_crio_configfile }}"  
   template:
     src:   crio.conf.j2
     dest:   "{{ cri_crio_configfile }}"
@@ -105,17 +105,6 @@
   file:
     path: "{{ cri_bridge_configfile }}"
     state: absent
-
-# Upload CRI-O bridge configuration file
-#- name: "Upload CRI bridge configuration file {{ cri_bridge_configfile }}"  
-#  template:
-#    src: 100-cri-bridge.conf.j2
-#    dest: "{{ cri_bridge_configfile }}"
-#    owner: root
-#    group: root
-#    mode: 0640
-#    backup: yes
-#  when: global_cni != 'calico'
 
 - name: "Restart CRI-O" 
   systemd:

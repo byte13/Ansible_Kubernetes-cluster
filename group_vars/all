@@ -17,8 +17,9 @@ global_display_facts: "no"
 global_upgrade_node:  "no"
 
 # Required CRI - Value used in template filenames; ensure consistency, please.
-#global_cri: "cri-o"
-global_cri: "containerd"
+global_cri: "cri-o"
+# Note that as on 20.10.2026, I couldn't manage to make containerd to work with seLinux enforced
+#global_cri: "containerd"
 
 # CIDR range for PODS network
 global_pods_cidr: "10.100.0.0/16"

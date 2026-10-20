@@ -1,5 +1,5 @@
 ---
-# handlers file for cri-o
+# handlers file for containerd and cri-o
 - name: reload systemd
   systemd:
     daemon_reload: yes 
@@ -25,5 +25,29 @@
 - name: restart containerd
   systemd:
     name: containerd
+    state: restarted
+    daemon_reload: yes 
+
+- name: enable crio
+  systemd:
+    name: crio 
+    enabled: yes
+    daemon_reload: yes
+
+- name: start crio
+  systemd:
+    name: crio 
+    state: started
+    daemon_reload: yes 
+
+- name: reload crio
+  systemd:
+    name: crio
+    state: reloaded
+    daemon_reload: yes 
+
+- name: restart crio
+  systemd:
+    name: crio
     state: restarted
     daemon_reload: yes 
