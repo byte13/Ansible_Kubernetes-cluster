@@ -111,5 +111,7 @@
     - podman
     # Next one for managing firewalld
     - python3-setuptools
+    # Next to use semanage
+    - policycoreutils-python-utils
     - udica
   when: inventory_hostname in groups['k8sworkernodes']
