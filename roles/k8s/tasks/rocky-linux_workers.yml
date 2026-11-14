@@ -119,15 +119,15 @@
   become: no
   copy:
     local_follow: yes
-    src: "{{ k8s_join_dir }}/{{ k8s_join_worker_file }}"
-    dest: "{{ k8s_join_worker_file }}"
+    src: "{{ k8s_join_workers_dir }}/{{ k8s_join_workers_file }}"
+    dest: "{{ k8s_join_workers_file }}"
     mode: 0600
   when: inventory_hostname in groups['k8sworkernodes']
 
 # Join Kubernetes worker using kubeadm
 - name: "Join Kubernetes worker nodes using kubeadm"
   become: yes
-  command: sh "{{ k8s_join_worker_file }}"
+  command: sh "{{ k8s_join_workers_file }}"
   register: joiner_status
   when: inventory_hostname in groups['k8sworkernodes']
 
@@ -135,7 +135,7 @@
 - name: "Remove join command file from worker nodes"
   become: no
   file:
-    path: "{{ k8s_join_worker_file }}"
+    path: "{{ k8s_join_workers_file }}"
     state: absent
 
 - name: "Set selinux back to mode defined in centos_selinux_state variable in role/k8s/vars/main.yml (current value : {{ centos_selinux_state }})"

@@ -1,7 +1,7 @@
 ---
 # tasks file for cri-o on Rocky Linux, Redhat or CentOS
 #
-- name: Create system network configuration file {{ crio_net_configfile }}
+- name: Create system network configuration file {{ cri_net_configfile }}
   file:
     path: "{{ cri_net_configfile }}"
     state: touch

@@ -85,7 +85,7 @@
 
 # The following repository is required to install Kubernetes using kubeadm
 # Must be define early in order to install crictl required by kubeadm and to possibly test CRI 
-- name: "Add Kubernetes {{ k8s_version }} yum repository"
+- name: "Add Kubernetes {{ global_k8s_version }} yum repository"
   yum_repository:
     name: "{{ global_k8s_reponame1 }}"
     state: present
@@ -135,10 +135,10 @@
 #  debug:
 #    var: retval.dest
 
-- name: Add a line to /etc/sudoers to allow {{ remote_user }} to sudo without password
+- name: Add a line to /etc/sudoers to allow {{ remoteuser }} to sudo without password
   ansible.builtin.lineinfile:
     path: /etc/sudoers
-    line: "{{ remote_user }} ALL=(ALL)	NOPASSWD: ALL "
+    line: "{{ remoteuser }} ALL=(ALL)	NOPASSWD: ALL "
     state: present
 
 - name: "Run script to install Helm"
@@ -172,9 +172,9 @@
     path: "{{ dependencies_helm_script }}"
     state: absent
 
-- name: Remove the line to /etc/sudoers to allow {{ remote_user }} to sudo without password
+- name: Remove the line to /etc/sudoers to allow {{ remoteuser }} to sudo without password
   ansible.builtin.lineinfile:
     path: /etc/sudoers
-    line: "{{ remote_user }} ALL=(ALL)	NOPASSWD: ALL "
+    line: "{{ remoteuser }} ALL=(ALL)	NOPASSWD: ALL "
     state: absent
 

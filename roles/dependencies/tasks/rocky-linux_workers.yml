@@ -84,7 +84,7 @@
 
 # The following repository is required to install Kubernetes using kubeadm
 # Must be define early in order to install crictl required by kubeadm and to possibly test CRI 
-- name: "Add Kubernetes {{ k8s_version }} Kubernetes yum repository"
+- name: "Add Kubernetes {{ global_k8s_version }} Kubernetes yum repository"
   yum_repository:
     name: "{{ global_k8s_reponame1 }}"
     description: "{{ global_k8s_repodesc1 }}"

@@ -3,8 +3,8 @@ all:
 # Following variables sets in group_vars/all, too
 #  vars:
 #    become: false
-#    remote_user: user1 
-#    become_user: root 
+#    remoteuser: user1 
+#    becomeuser: root 
 
   hosts:
   children:

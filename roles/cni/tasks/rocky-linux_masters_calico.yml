@@ -26,7 +26,7 @@
 - name: Deploy Calico CNI without Tigera operator on Centos, Redhat or Rocky-Linux 
   become: no
 #  #shell: kubectl create -f {{centos_calico_url }} 
-#  #command: kubectl --kubeconfig=~{{ remote_user }}/.kube/config create -f {{ centos_calico_url }} 
+#  #command: kubectl --kubeconfig=~{{ remoteuser }}/.kube/config create -f {{ centos_calico_url }} 
   command: kubectl create -f {{ centos_calico_url }} 
   when: (inventory_hostname in groups['k8smasternodes']) and (global_cni == "calico")
 

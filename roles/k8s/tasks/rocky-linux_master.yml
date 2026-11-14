@@ -127,26 +127,26 @@
 
 #- debug:
 #  msg: "{{ kubernetes_join_worker_command.stdout }}"
-- name: "Save kubeadm init output in local {{ k8s_join_dir }}/{{ inventory_hostname }}_{{ k8s_kubeadminit_outputfile }}"
+- name: "Save kubeadm init output in local {{ k8s_join_workers_dir }}/{{ inventory_hostname }}_{{ k8s_kubeadminit_outputfile }}"
   become: no
   local_action:
-    copy content="{{ kubernetes_kubeadminit_output }}" dest="{{ k8s_join_dir }}/{{ inventory_hostname }}_{{ k8s_kubeadminit_outputfile }}" mode="0600"
+    copy content="{{ kubernetes_kubeadminit_output }}" dest="{{ k8s_join_workers_dir }}/{{ inventory_hostname }}_{{ k8s_kubeadminit_outputfile }}" mode="0600"
   when: inventory_hostname in groups['k8smasternodes'] 
 
-- name: "Create ~{{ remote_user }}/.kube directory on target node"
+- name: "Create ~{{ remoteuser }}/.kube directory on target node"
   file:
-    path: ~{{ remote_user }}/.kube
+    path: ~{{ remoteuser }}/.kube
     state: directory
-    owner: "{{ remote_user }}"
+    owner: "{{ remoteuser }}"
     mode: 0750
 
-- name: "Copy /etc/kubernetes/admin.conf to ~{{ remote_user }}/.kube/config on target node"
+- name: "Copy /etc/kubernetes/admin.conf to ~{{ remoteuser }}/.kube/config on target node"
   copy:
     src: /etc/kubernetes/admin.conf
-    dest: ~{{ remote_user }}/.kube/config
+    dest: ~{{ remoteuser }}/.kube/config
     remote_src: yes
     backup: yes
-    owner: "{{ remote_user }}"
+    owner: "{{ remoteuser }}"
     mode: 0600
 
 # Get token to join workers to the cluster 
@@ -159,17 +159,17 @@
 #- debug:
 #  msg: "{{ kubernetes_join_worker_command.stdout }}"
 # Save join command for workers in local file
-- name: "Save join command for workers in local {{ k8s_join_dir }}/{{ inventory_hostname }}_{{ k8s_join_worker_file }}"
+- name: "Save join command for workers in local {{ k8s_join_workers_dir }}/{{ inventory_hostname }}_{{ k8s_join_workers_file }}"
   become: no
   local_action:
-    copy content="{{ kubernetes_join_worker_command.stdout_lines[0] }}" dest="{{ k8s_join_dir }}/{{ inventory_hostname }}_{{ k8s_join_worker_file }}" mode="0600"
+    copy content="{{ kubernetes_join_worker_command.stdout_lines[0] }}" dest="{{ k8s_join_workers_dir }}/{{ inventory_hostname }}_{{ k8s_join_workers_file }}" mode="0600"
   when: inventory_hostname in groups['k8smasternodes'] 
 
 # Create soft link to join command file to be used later on worker nodes 
 - name: "Create soft link to {{ k8s_join_workers_dir }}/{{ inventory_hostname }}_{{ k8s_join_workers_file }}"
   become: no
   local_action:
-    command ln -s -f {{ inventory_hostname }}_{{ k8s_join_worker_file }} {{ k8s_join_worker_file }}
+    command ln -s -f {{ inventory_hostname }}_{{ k8s_join_workers_file }} {{ k8s_join_workers_file }}
   when: inventory_hostname in groups['k8smasternodes'] 
 
 # Retrieve kubeconfig file under {{ k8s_kubeconfig_dir }}
