@@ -14,7 +14,7 @@ cni_pods_cidr: "{{ global_pods_cidr }}"
 cni_pods_maxmasklength: "24"
 
 # Version of Calico to be installed, see https://github.com/projectcalico/calico/releases
-calico_version: "v3.31.4"
+calico_version: "v3.33.1"
 calico_crd_tempfile: "/tmp/calico_crd.yml"
 calico_ippools_tempfile: "/tmp/calico_ippools.yaml"
 
@@ -24,7 +24,7 @@ cilium_helm_repository: "https://helm.cilium.io/"
 cilium_helm_chart: "cilium/cilium"
 cilium_helm_repo: "cilium"
 # To find latest version, see https://github.com/cilium/cilium/releases
-cilium_version: "1.19.1"
+cilium_version: "1.20.5"
 cilium_activate_hubble: "yes"
 #
 # End of common varibles
@@ -55,7 +55,7 @@ centos_calico_netmgr_configfile: "/etc/NetworkManager/conf.d/calico.conf"
 # Cilium CNI on CentOS related variables 
 #
 #centos_cilium_version: "1.19.4"
-centos_cilium_version: "1.20.3"
+centos_cilium_version: "1.20.5"
 centos_cilium_install_useciliumcli: "yes"
 centos_cilium_namespace: "kube-system"
 centos_cilium_helm_reponame: "cilium"

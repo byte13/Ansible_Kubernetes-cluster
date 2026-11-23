@@ -88,7 +88,7 @@ global_install_expgwapicrds: "no"
 # See installation guide on https://docs.cilium.io/en/stable/network/servicemesh/gateway-api/gateway-api/
 # For Cilium 1.19.4
 #global_gwapicrds_version:    "v1.5.1"
-global_gwapicrds_version:    "v1.6.2"
+global_gwapicrds_version:    "v1.6.3"
 
 # Define if GitOps solutions should be deployed in the cluster
 global_gitops: "no"
