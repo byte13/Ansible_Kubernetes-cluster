@@ -69,6 +69,8 @@
       --set ipv4NativeRoutingCIDR="{{ centos_cilium_podscidr }}" \
       --set ipv4.enabled=true \
       --set k8s.requireIPv4PodCIDR="true" \
+      #--set enableIPv4Masquerade="true" \
+      #--set bpf.masquerade="true" \
       --set hostFirewall.enabled="{{ centos_cilium_useciliumhostfw }}" \
       --set encryption.enabled="true" \ 
       --set encryption.type="wireguard" \
@@ -102,6 +104,8 @@
           --set ipv4.enabled=true \
           --set ipam.mode="{{ centos_cilium_ipammode }}" \
           --set k8s.requireIPv4PodCIDR="true" \
+          #--set enableIPv4Masquerade="true" \
+          #--set bpf.masquerade="true" \
           --set hostFirewall.enabled="{{ centos_cilium_useciliumhostfw }}" \
           --set encryption.enabled="true" \ 
           --set encryption.type="wireguard" \ 
